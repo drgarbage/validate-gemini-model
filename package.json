@@ -1,0 +1,17 @@
+{
+  "name": "validate-gemini-model",
+  "version": "1.0.0",
+  "description": "Compatibility testing dashboard for Gemini SDKs and API keys.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "*",
+    "@google/generative-ai": "*",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini SDK & API Key Compatibility Dashboard</title>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-icon">⚡</span>
+        <div class="logo-text">
+          <h1>Gemini Compatibility Matrix</h1>
+          <p class="subtitle">Validate old vs. new SDK behaviors across Free and Paid API keys</p>
+        </div>
+      </div>
+      <div class="server-status">
+        <span class="status-dot online"></span>
+        <span class="status-label">Local Server Connected</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Left column: Configuration Panel -->
+      <section class="sidebar-config glass">
+        <div class="panel-header">
+          <h2>1. API Credentials</h2>
+          <span class="badge info-badge">Stored in LocalStorage</span>
+        </div>
+        
+        <div class="api-keys-group">
+          <div class="input-field">
+            <label for="newFreeKey">New Free Tier Key</label>
+            <div class="input-wrapper">
+              <input type="password" id="newFreeKey" placeholder="AIzaSy... (New Free Account)" autocomplete="off">
+              <button class="toggle-password" type="button" onclick="togglePasswordVisibility('newFreeKey')">👁️</button>
+            </div>
+            <span class="field-hint">Cannot run gemini-2.5-flash (deprecated for new users)</span>
+          </div>
+
+          <div class="input-field">
+            <label for="oldFreeKey">Old Free Tier Key</label>
+            <div class="input-wrapper">
+              <input type="password" id="oldFreeKey" placeholder="AIzaSy... (Old Free Account)" autocomplete="off">
+              <button class="toggle-password" type="button" onclick="togglePasswordVisibility('oldFreeKey')">👁️</button>
+            </div>
+            <span class="field-hint">Can run gemini-2.5-flash if used before deprecation</span>
+          </div>
+
+          <div class="input-field">
+            <label for="paidKey">Paid Tier Key</label>
+            <div class="input-wrapper">
+              <input type="password" id="paidKey" placeholder="AIzaSy... (Pay-as-you-go Account)" autocomplete="off">
+              <button class="toggle-password" type="button" onclick="togglePasswordVisibility('paidKey')">👁️</button>
+            </div>
+            <span class="field-hint">Works for all models and SDKs without restrictions</span>
+          </div>
+        </div>
+
+        <div class="keys-actions">
+          <button id="saveKeysBtn" class="btn btn-secondary">Save Keys</button>
+          <button id="clearKeysBtn" class="btn btn-danger-outline">Clear Stored</button>
+        </div>
+
+        <hr class="divider">
+
+        <div class="panel-header">
+          <h2>2. Run Parameters</h2>
+        </div>
+
+        <div class="run-params">
+          <div class="input-field">
+            <label for="testPrompt">Test Prompt</label>
+            <textarea id="testPrompt" rows="2">Say "Hello" in one word</textarea>
+          </div>
+
+          <div class="input-field">
+            <label for="delayInput">Request Delay (ms)</label>
+            <input type="number" id="delayInput" value="1000" min="200" max="10000" step="100">
+            <span class="field-hint">Protects against 429 Rate Limits on Free Tier keys</span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="panel-header">
+          <h2>3. Manual Single Test</h2>
+        </div>
+
+        <div class="manual-test">
+          <div class="input-field">
+            <label for="sdkSelect">SDK</label>
+            <select id="sdkSelect">
+              <option value="new">New SDK (@google/genai)</option>
+              <option value="old">Old SDK (@google/generative-ai)</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="keySelect">API Key to Use</label>
+            <select id="keySelect">
+              <option value="newFree">New Free Tier Key</option>
+              <option value="oldFree">Old Free Tier Key</option>
+              <option value="paid">Paid Tier Key</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="modelSelect">Model Name</label>
+            <div class="select-with-refresh">
+              <select id="modelSelect">
+                <!-- Will be populated dynamically + defaults -->
+              </select>
+              <button id="refreshModelsBtn" class="btn btn-icon" title="Fetch Available Models from API">🔄</button>
+            </div>
+          </div>
+
+          <button id="runSingleBtn" class="btn btn-primary-outline w-100">Execute Single Test</button>
+        </div>
+      </section>
+
+      <!-- Right column: Main Dashboard content -->
+      <section class="dashboard-results">
+        <div class="matrix-controls glass">
+          <div class="controls-title">
+            <h2>Compatibility Matrix</h2>
+            <p>Runs all combinations: <strong>3 API Keys × 2 SDKs × N Models</strong> sequentially</p>
+          </div>
+          <div class="controls-actions">
+            <button id="runAllBtn" class="btn btn-primary font-bold">🚀 Run All Combinations</button>
+            <button id="cancelRunBtn" class="btn btn-danger" disabled>Stop Run</button>
+          </div>
+        </div>
+
+        <!-- Progress Dashboard -->
+        <div id="progressContainer" class="progress-container glass hidden">
+          <div class="progress-header">
+            <span id="progressStatusText">Running: 0/0 tests completed</span>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressBar" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Matrix Table Container: Generative Models -->
+        <div class="matrix-table-container glass">
+          <div class="table-section-header">
+            <div class="table-section-title-wrapper">
+              <h3>💬 Generative Text Models</h3>
+              <p>Tested using <code>generateContent</code></p>
+            </div>
+            <button id="runGenerativeBtn" class="btn btn-primary btn-sm">🚀 Run Generative Sweep</button>
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-model">Model ID</th>
+                <th colspan="2" class="col-header-key new-free-hdr">New Free Key</th>
+                <th colspan="2" class="col-header-key old-free-hdr">Old Free Key</th>
+                <th colspan="2" class="col-header-key paid-hdr">Paid Key</th>
+              </tr>
+              <tr>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Matrix Table Container: Embedding Models -->
+        <div class="matrix-table-container glass" style="margin-top: 24px;">
+          <div class="table-section-header">
+            <div class="table-section-title-wrapper">
+              <h3>🔢 Embedding Models</h3>
+              <p>Tested using <code>embedContent</code> (specifically for gemini-embedding-2, text-embedding-004)</p>
+            </div>
+            <button id="runEmbeddingBtn" class="btn btn-primary btn-sm">🚀 Run Embedding Sweep</button>
+          </div>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="col-model">Model ID</th>
+                <th colspan="2" class="col-header-key new-free-hdr">New Free Key</th>
+                <th colspan="2" class="col-header-key old-free-hdr">Old Free Key</th>
+                <th colspan="2" class="col-header-key paid-hdr">Paid Key</th>
+              </tr>
+              <tr>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+                <th class="col-sdk">Old SDK</th>
+                <th class="col-sdk">New SDK</th>
+              </tr>
+            </thead>
+            <tbody id="embeddingMatrixBody">
+              <!-- Dynamically populated embedding rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Stats and Legend -->
+        <div class="dashboard-footer-stats glass">
+          <div class="legend">
+            <span class="legend-item"><span class="badge badge-success">✓ Success</span> Success response</span>
+            <span class="legend-item"><span class="badge badge-error">✗ Error</span> Blocked/unsupported</span>
+            <span class="legend-item"><span class="badge badge-warning">! 429</span> Rate Limit hit</span>
+            <span class="legend-item"><span class="badge badge-empty">-</span> Not Tested</span>
+          </div>
+          <div class="stats-summary">
+            <span id="successRateLabel">Success Rate: --</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal for Result Details -->
+    <div id="detailsModal" class="modal-overlay hidden">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h3 id="modalTitle">Test Details</h3>
+          <button id="closeModalBtn" class="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="modal-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">Model</span>
+              <span id="modalModel" class="meta-value">gemini-2.5-flash</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">SDK</span>
+              <span id="modalSDK" class="meta-value">New SDK (@google/genai)</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">API Key</span>
+              <span id="modalKey" class="meta-value">New Free Key</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Latency</span>
+              <span id="modalLatency" class="meta-value">432ms</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status</span>
+              <span id="modalStatus" class="meta-value">Success</span>
+            </div>
+          </div>
+          <hr class="divider">
+          <div class="modal-code-section">
+            <h4>Output Text / Error Logs</h4>
+            <pre id="modalOutput" class="code-block"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
