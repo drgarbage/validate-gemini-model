@@ -121,6 +121,11 @@
             </div>
           </div>
 
+          <div class="input-field" style="flex-direction: row; gap: 8px; align-items: center; margin-bottom: 16px;">
+            <input type="checkbox" id="searchSelect" style="width: 16px; height: 16px; accent-color: var(--primary);">
+            <label for="searchSelect" style="margin: 0; cursor: pointer; text-transform: none; font-size: 0.9rem;">Enable Google Search</label>
+          </div>
+
           <button id="runSingleBtn" class="btn btn-primary-outline w-100">Execute Single Test</button>
         </div>
       </section>
@@ -161,18 +166,32 @@
           <table class="matrix-table">
             <thead>
               <tr>
-                <th rowspan="2" class="col-model">Model ID</th>
-                <th colspan="2" class="col-header-key new-free-hdr">New Free Key</th>
-                <th colspan="2" class="col-header-key old-free-hdr">Old Free Key</th>
-                <th colspan="2" class="col-header-key paid-hdr">Paid Key</th>
+                <th rowspan="3" class="col-model">Model ID</th>
+                <th colspan="4" class="col-header-key new-free-hdr">New Free Key</th>
+                <th colspan="4" class="col-header-key old-free-hdr">Old Free Key</th>
+                <th colspan="4" class="col-header-key paid-hdr">Paid Key</th>
               </tr>
               <tr>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
+                <th colspan="2" class="col-search-status new-free-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="newFree" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status new-free-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="newFree" data-search="true" checked></th>
+                <th colspan="2" class="col-search-status old-free-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="oldFree" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status old-free-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="oldFree" data-search="true" checked></th>
+                <th colspan="2" class="col-search-status paid-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="paid" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status paid-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="paid" data-search="true" checked></th>
+              </tr>
+              <tr>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="true" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="true" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="true" data-sdk="new" checked></th>
               </tr>
             </thead>
             <tbody id="matrixBody">
@@ -193,18 +212,32 @@
           <table class="matrix-table">
             <thead>
               <tr>
-                <th rowspan="2" class="col-model">Model ID</th>
-                <th colspan="2" class="col-header-key new-free-hdr">New Free Key</th>
-                <th colspan="2" class="col-header-key old-free-hdr">Old Free Key</th>
-                <th colspan="2" class="col-header-key paid-hdr">Paid Key</th>
+                <th rowspan="3" class="col-model">Model ID</th>
+                <th colspan="4" class="col-header-key new-free-hdr">New Free Key</th>
+                <th colspan="4" class="col-header-key old-free-hdr">Old Free Key</th>
+                <th colspan="4" class="col-header-key paid-hdr">Paid Key</th>
               </tr>
               <tr>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
-                <th class="col-sdk">Old SDK</th>
-                <th class="col-sdk">New SDK</th>
+                <th colspan="2" class="col-search-status new-free-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="newFree" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status new-free-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="newFree" data-search="true" checked></th>
+                <th colspan="2" class="col-search-status old-free-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="oldFree" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status old-free-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="oldFree" data-search="true" checked></th>
+                <th colspan="2" class="col-search-status paid-hdr-light">No Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="paid" data-search="false" checked></th>
+                <th colspan="2" class="col-search-status paid-hdr-light">With Search <input type="checkbox" class="filter-checkbox search-filter" data-key-type="paid" data-search="true" checked></th>
+              </tr>
+              <tr>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="newFree" data-search="true" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="oldFree" data-search="true" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="false" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="false" data-sdk="new" checked></th>
+                <th class="col-sdk">Old SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="true" data-sdk="old" checked></th>
+                <th class="col-sdk">New SDK <input type="checkbox" class="filter-checkbox sdk-filter" data-key-type="paid" data-search="true" data-sdk="new" checked></th>
               </tr>
             </thead>
             <tbody id="embeddingMatrixBody">

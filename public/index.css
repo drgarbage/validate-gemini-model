@@ -76,12 +76,14 @@ body {
 
 /* App Container */
 .app-container {
-  max-width: 1440px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  box-sizing: border-box;
 }
 
 /* Header */
@@ -769,6 +771,45 @@ textarea {
   padding: 8px 14px;
   font-size: 0.8rem;
   border-radius: var(--radius-sm);
+}
+
+.new-free-hdr-light {
+  background-color: hsla(190, 80%, 45%, 0.05) !important;
+  color: hsl(190, 80%, 75%) !important;
+}
+
+.old-free-hdr-light {
+  background-color: hsla(33, 85%, 48%, 0.05) !important;
+  color: hsl(33, 85%, 75%) !important;
+}
+
+.paid-hdr-light {
+  background-color: hsla(150, 75%, 42%, 0.05) !important;
+  color: hsl(150, 75%, 75%) !important;
+}
+
+.filter-checkbox {
+  margin-left: 6px;
+  cursor: pointer;
+  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--primary);
+}
+
+.row-filter-checkbox {
+  margin-right: 8px;
+  cursor: pointer;
+  vertical-align: middle;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--primary);
+}
+
+.col-search-status {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: uppercase;
 }
 
 /* Helpers */

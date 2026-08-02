@@ -30,7 +30,8 @@ const inputs = {
   delayInput: document.getElementById('delayInput'),
   sdkSelect: document.getElementById('sdkSelect'),
   keySelect: document.getElementById('keySelect'),
-  modelSelect: document.getElementById('modelSelect')
+  modelSelect: document.getElementById('modelSelect'),
+  searchSelect: document.getElementById('searchSelect')
 };
 
 const buttons = {
@@ -91,6 +92,20 @@ window.addEventListener('DOMContentLoaded', async () => {
   modal.closeBtn.addEventListener('click', closeModal);
   modal.overlay.addEventListener('click', (e) => {
     if (e.target === modal.overlay) closeModal();
+  });
+
+  // 4. Handle header checkbox cascade
+  document.querySelectorAll('.search-filter').forEach(searchCheckbox => {
+    searchCheckbox.addEventListener('change', (e) => {
+      const keyType = e.target.dataset.keyType;
+      const searchVal = e.target.dataset.search;
+      const isChecked = e.target.checked;
+      
+      // Select all sdk checkboxes under this keyType and search option and sync them
+      document.querySelectorAll(`.sdk-filter[data-key-type="${keyType}"][data-search="${searchVal}"]`).forEach(sdkBox => {
+        sdkBox.checked = isChecked;
+      });
+    });
   });
 });
 
@@ -295,20 +310,38 @@ function renderTableRows(models, tbody) {
   models.forEach(model => {
     const row = document.createElement('tr');
     
-    // Model ID cell
+    // Model ID cell with checkbox
     const modelCell = document.createElement('td');
     modelCell.className = 'col-model';
-    modelCell.innerText = model;
+    
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'row-filter-checkbox';
+    checkbox.dataset.rowModel = model;
+    checkbox.checked = true;
+    
+    const label = document.createTextNode(' ' + model);
+    
+    modelCell.appendChild(checkbox);
+    modelCell.appendChild(label);
     row.appendChild(modelCell);
     
-    // SDK + Key Type Combinations (6 columns)
+    // SDK + Key Type + Search Combinations (12 columns)
     const combinations = [
-      { keyType: 'newFree', sdk: 'old' },
-      { keyType: 'newFree', sdk: 'new' },
-      { keyType: 'oldFree', sdk: 'old' },
-      { keyType: 'oldFree', sdk: 'new' },
-      { keyType: 'paid',    sdk: 'old' },
-      { keyType: 'paid',    sdk: 'new' }
+      { keyType: 'newFree', search: false, sdk: 'old' },
+      { keyType: 'newFree', search: false, sdk: 'new' },
+      { keyType: 'newFree', search: true,  sdk: 'old' },
+      { keyType: 'newFree', search: true,  sdk: 'new' },
+
+      { keyType: 'oldFree', search: false, sdk: 'old' },
+      { keyType: 'oldFree', search: false, sdk: 'new' },
+      { keyType: 'oldFree', search: true,  sdk: 'old' },
+      { keyType: 'oldFree', search: true,  sdk: 'new' },
+
+      { keyType: 'paid',    search: false, sdk: 'old' },
+      { keyType: 'paid',    search: false, sdk: 'new' },
+      { keyType: 'paid',    search: true,  sdk: 'old' },
+      { keyType: 'paid',    search: true,  sdk: 'new' }
     ];
     
     combinations.forEach(combo => {
@@ -317,15 +350,16 @@ function renderTableRows(models, tbody) {
       cell.dataset.model = model;
       cell.dataset.sdk = combo.sdk;
       cell.dataset.keyType = combo.keyType;
+      cell.dataset.search = combo.search;
       
-      const cacheKey = `${model}:${combo.sdk}:${combo.keyType}`;
+      const cacheKey = `${model}:${combo.sdk}:${combo.keyType}:${combo.search}`;
       const result = testResults[cacheKey];
       
       // Render status badge inside cell
       cell.appendChild(createCellBadge(result));
       
       // Click handler
-      cell.addEventListener('click', () => handleCellClick(model, combo.sdk, combo.keyType));
+      cell.addEventListener('click', () => handleCellClick(model, combo.sdk, combo.keyType, combo.search));
       
       row.appendChild(cell);
     });
@@ -362,7 +396,7 @@ function createCellBadge(result) {
 // ----------------------------------------------------
 // TESTING RUNNERS (SINGLE & BULK)
 // ----------------------------------------------------
-async function executeTest(sdk, keyType, model, prompt) {
+async function executeTest(sdk, keyType, model, prompt, useSearch) {
   // Get active key from inputs
   let apiKey = '';
   if (keyType === 'newFree') apiKey = inputs.newFreeKey.value.trim();
@@ -382,7 +416,7 @@ async function executeTest(sdk, keyType, model, prompt) {
     const response = await fetch('/api/run-test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sdk, apiKey, model, prompt })
+      body: JSON.stringify({ sdk, apiKey, model, prompt, useSearch })
     });
     return await response.json();
   } catch (err) {
@@ -402,6 +436,7 @@ async function handleRunSingle() {
   const keyType = inputs.keySelect.value; // 'newFree', 'oldFree', 'paid'
   const model = inputs.modelSelect.value;
   const prompt = inputs.testPrompt.value.trim();
+  const useSearch = inputs.searchSelect.checked;
 
   // Find corresponding API Key value
   let apiKey = '';
@@ -417,15 +452,15 @@ async function handleRunSingle() {
   buttons.runSingle.disabled = true;
   buttons.runSingle.innerText = 'Running Test...';
 
-  const cacheKey = `${model}:${sdk}:${keyType}`;
+  const cacheKey = `${model}:${sdk}:${keyType}:${useSearch}`;
   
   // Highlight cell in UI
-  const cell = document.querySelector(`td[data-model="${model}"][data-sdk="${sdk}"][data-key-type="${keyType}"]`);
+  const cell = document.querySelector(`td[data-model="${model}"][data-sdk="${sdk}"][data-key-type="${keyType}"][data-search="${useSearch}"]`);
   if (cell) {
     cell.innerHTML = '<div class="cell-badge warning"><span class="status-symbol">⏳ Running</span></div>';
   }
 
-  const result = await executeTest(sdk, keyType, model, prompt);
+  const result = await executeTest(sdk, keyType, model, prompt, useSearch);
   testResults[cacheKey] = result;
   
   rebuildMatrixTable();
@@ -479,18 +514,42 @@ async function handleRunBulk(modelsToRun) {
   };
 
   modelsToRun.forEach(model => {
+    const isRowChecked = document.querySelector(`input[type="checkbox"][data-row-model="${model}"]`)?.checked ?? true;
+
     keyTypes.forEach(keyType => {
-      sdks.forEach(sdk => {
-        // Only run if the user has inputted a key for this type
-        if (activeKeys[keyType]) {
-          combinations.push({ model, keyType, sdk });
-        }
+      [false, true].forEach(search => {
+        sdks.forEach(sdk => {
+          // Only check combinations if the API key is entered
+          if (activeKeys[keyType]) {
+            const isSearchChecked = document.querySelector(`input[type="checkbox"].search-filter[data-key-type="${keyType}"][data-search="${search}"]`)?.checked ?? true;
+            const isSdkChecked = document.querySelector(`input[type="checkbox"].sdk-filter[data-key-type="${keyType}"][data-search="${search}"][data-sdk="${sdk}"]`)?.checked ?? true;
+
+            const isEnabled = isRowChecked && isSearchChecked && isSdkChecked;
+            combinations.push({ model, keyType, sdk, search, isEnabled });
+          }
+        });
       });
     });
   });
 
-  if (combinations.length === 0) {
-    showNotification('Provide at least one API Key to run combinations.', 'error');
+  // Filter enabled combinations for running
+  const enabledCombinations = combinations.filter(c => c.isEnabled);
+  const totalTests = enabledCombinations.length;
+  let completedTests = 0;
+
+  // Reset disabled combinations to null so they render as Not Tested '-'
+  combinations.forEach(c => {
+    if (!c.isEnabled) {
+      const cacheKey = `${c.model}:${c.sdk}:${c.keyType}:${c.search}`;
+      testResults[cacheKey] = null;
+    }
+  });
+
+  // Re-render matrix to clear unselected columns/rows
+  rebuildMatrixTable();
+
+  if (totalTests === 0) {
+    showNotification('No active combinations to run (all selected rows/columns are unchecked or keys are missing).', 'warning');
     isBulkRunning = false;
     buttons.runAll.disabled = false;
     buttons.runGenerative.disabled = false;
@@ -500,31 +559,28 @@ async function handleRunBulk(modelsToRun) {
     return;
   }
 
-  const totalTests = combinations.length;
-  let completedTests = 0;
-
   for (let i = 0; i < totalTests; i++) {
     if (cancelRequested) {
       showNotification('Bulk execution cancelled by user.', 'warning');
       break;
     }
 
-    const { model, keyType, sdk } = combinations[i];
+    const { model, keyType, sdk, search } = enabledCombinations[i];
     
     // Update progress bar
-    progress.statusText.innerText = `Testing: ${model} (${sdk.toUpperCase()} SDK) on ${keyType} key... (${completedTests + 1}/${totalTests})`;
+    progress.statusText.innerText = `Testing: ${model} (${sdk.toUpperCase()} SDK) search=${search} on ${keyType}... (${completedTests + 1}/${totalTests})`;
     progress.percent.innerText = `${Math.round((completedTests / totalTests) * 100)}%`;
     progress.bar.style.width = `${(completedTests / totalTests) * 100}%`;
 
     // Highlight active cell in matrix
-    const cell = document.querySelector(`td[data-model="${model}"][data-sdk="${sdk}"][data-key-type="${keyType}"]`);
+    const cell = document.querySelector(`td[data-model="${model}"][data-sdk="${sdk}"][data-key-type="${keyType}"][data-search="${search}"]`);
     if (cell) {
       cell.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       cell.innerHTML = '<div class="cell-badge warning"><span class="status-symbol">⏳ Running</span></div>';
     }
 
-    const cacheKey = `${model}:${sdk}:${keyType}`;
-    const result = await executeTest(sdk, keyType, model, prompt);
+    const cacheKey = `${model}:${sdk}:${keyType}:${search}`;
+    const result = await executeTest(sdk, keyType, model, prompt, search);
     testResults[cacheKey] = result;
     
     // Re-render cell immediately
@@ -591,8 +647,8 @@ function updateOverallStats() {
 // ----------------------------------------------------
 // DETAILS MODAL
 // ----------------------------------------------------
-function handleCellClick(modelName, sdkType, keyTypeName) {
-  const cacheKey = `${modelName}:${sdkType}:${keyTypeName}`;
+function handleCellClick(modelName, sdkType, keyTypeName, searchEnabled) {
+  const cacheKey = `${modelName}:${sdkType}:${keyTypeName}:${searchEnabled}`;
   const result = testResults[cacheKey];
 
   if (!result) return; // Not run yet, do nothing
@@ -605,8 +661,10 @@ function handleCellClick(modelName, sdkType, keyTypeName) {
   if (keyTypeName === 'oldFree') keyLabel = 'Old Free Key';
   else if (keyTypeName === 'paid') keyLabel = 'Paid Key';
 
+  const searchLabel = searchEnabled ? 'With Search Grounding' : 'No Search';
+
   modal.title.innerText = 'Test Case Result Details';
-  modal.model.innerText = modelName;
+  modal.model.innerText = `${modelName} (${searchLabel})`;
   modal.sdk.innerText = sdkLabel;
   modal.key.innerText = keyLabel;
   modal.latency.innerText = `${result.latencyMs}ms`;

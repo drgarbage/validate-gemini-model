@@ -63,7 +63,7 @@ app.post('/api/list-models', async (req, res) => {
 
 // Endpoint: Run generate content test for a specific SDK, Key, and Model
 app.post('/api/run-test', async (req, res) => {
-  const { sdk, apiKey, model, prompt } = req.body;
+  const { sdk, apiKey, model, prompt, useSearch } = req.body;
 
   if (!sdk || !apiKey || !model || !prompt) {
     return res.status(400).json({
@@ -77,6 +77,7 @@ app.post('/api/run-test', async (req, res) => {
   try {
     let resultText = '';
     const isEmbedding = model.includes('embedding');
+    const searchEnabled = useSearch === true && !isEmbedding;
 
     if (sdk === 'new') {
       // New SDK (@google/genai)
@@ -94,19 +95,24 @@ app.post('/api/run-test', async (req, res) => {
       } else {
         const response = await ai.models.generateContent({
           model: model,
-          contents: prompt
+          contents: prompt,
+          config: searchEnabled ? { tools: [{ googleSearch: {} }] } : undefined
         });
         resultText = response.text || '';
       }
     } else if (sdk === 'old') {
       // Old SDK (@google/generative-ai)
       const genAI = new GoogleGenerativeAI(apiKey);
-      const modelInstance = genAI.getGenerativeModel({ model: model });
       if (isEmbedding) {
+        const modelInstance = genAI.getGenerativeModel({ model: model });
         const response = await modelInstance.embedContent(prompt);
         const values = (response.embedding && response.embedding.values) || [];
         resultText = `Embedding Success (Dimensions: ${values.length}, Sample: [${values.slice(0, 5).join(', ')}...])`;
       } else {
+        const modelInstance = genAI.getGenerativeModel({
+          model: model,
+          tools: searchEnabled ? [{ googleSearch: {} }] : undefined
+        });
         const response = await modelInstance.generateContent(prompt);
         const result = await response.response;
         resultText = result.text();
